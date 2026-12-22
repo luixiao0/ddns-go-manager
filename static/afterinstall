@@ -1,21 +1,41 @@
-#!/usr/bin/env bash
-
+#!/bin/sh
 set -e
 
 . /etc/PG.conf
-CONFIG_PATH="$PGPATH/app/ddns-go/config"
+APPNAME="ddns-go"
+SCRIPT_DIR=`dirname "$0"`
+PGAPP="${PGPATH:-/usr/panabit}/app/${APPNAME}"
+RAMAPP="/usr/ramdisk/app/${APPNAME}"
+CONFDIR="${PGETC:-/usr/panaetc}/App/${APPNAME}"
+CONFIG_PATH="${PGPATH:-/usr/panabit}/app/${APPNAME}/config"
+
+mkdir -p "$CONFIG_PATH" "$CONFDIR"
 
 DDNSGO_CONFIG="$CONFIG_PATH/ddns-go.yaml"
 DDNSGO_DEFAULT_CONFIG="$CONFIG_PATH/ddns-go.default.yaml"
-if [ ! -e "$DDNSGO_CONFIG" ]; then
-  cp "$DDNSGO_DEFAULT_CONFIG" "$DDNSGO_CONFIG"
+if [ ! -e "$DDNSGO_CONFIG" ] && [ -e "$DDNSGO_DEFAULT_CONFIG" ]; then
+	cp "$DDNSGO_DEFAULT_CONFIG" "$DDNSGO_CONFIG"
+fi
+if [ ! -e "$DDNSGO_CONFIG" ] && [ -e "$SCRIPT_DIR/config/ddns-go.default.yaml" ]; then
+	mkdir -p "$SCRIPT_DIR/config"
+	cp "$SCRIPT_DIR/config/ddns-go.default.yaml" "$DDNSGO_CONFIG"
 fi
 
 MANAGER_CONFIG="$CONFIG_PATH/manager.yaml"
 MANAGER_DEFAULT_CONFIG="$CONFIG_PATH/manager.default.yaml"
-if [ ! -e "$MANAGER_CONFIG" ]; then
-  cp "$MANAGER_DEFAULT_CONFIG" "$MANAGER_CONFIG"
+if [ ! -e "$MANAGER_CONFIG" ] && [ -e "$MANAGER_DEFAULT_CONFIG" ]; then
+	cp "$MANAGER_DEFAULT_CONFIG" "$MANAGER_CONFIG"
+fi
+if [ ! -e "$MANAGER_CONFIG" ] && [ -e "$SCRIPT_DIR/config/manager.default.yaml" ]; then
+	cp "$SCRIPT_DIR/config/manager.default.yaml" "$MANAGER_CONFIG"
 fi
 
-SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-"$SCRIPT_DIR"/appctl start
+chmod 0755 "$SCRIPT_DIR/appctrl" "$SCRIPT_DIR/appctl" "$SCRIPT_DIR/bin/ddns-go" 2>/dev/null || true
+chmod 0755 "$SCRIPT_DIR/web/cgi/"* "$SCRIPT_DIR/web/cgi/static/"* 2>/dev/null || true
+chmod 0755 "$PGAPP/appctrl" "$PGAPP/appctl" "$PGAPP/bin/ddns-go" 2>/dev/null || true
+chmod 0755 "$PGAPP/web/cgi/"* "$PGAPP/web/cgi/static/"* 2>/dev/null || true
+chmod 0755 "$RAMAPP/appctrl" "$RAMAPP/appctl" "$RAMAPP/bin/ddns-go" 2>/dev/null || true
+chmod 0755 "$RAMAPP/web/cgi/"* "$RAMAPP/web/cgi/static/"* 2>/dev/null || true
+
+echo "status=enable" > "$CONFDIR/$APPNAME"
+"$SCRIPT_DIR/appctrl" start

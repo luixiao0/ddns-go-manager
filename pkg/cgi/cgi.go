@@ -51,6 +51,9 @@ func get(api string) (string, error) {
 	}
 	req.SetBasicAuth(ddnsgo.Username(), ddnsgo.Password())
 	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", err
+	}
 	defer resp.Body.Close()
 	return buildResponse(resp)
 }
@@ -61,6 +64,9 @@ func post(api string) (string, error) {
 		p.Add(v, ParseParameter(v))
 	}
 	req, err := http.NewRequest("POST", ddnsgo.Url+"/"+api, strings.NewReader(p.Encode()))
+	if err != nil {
+		return "", err
+	}
 	req.SetBasicAuth(ddnsgo.Username(), ddnsgo.Password())
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	resp, err := http.DefaultClient.Do(req)

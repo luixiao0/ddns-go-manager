@@ -60,14 +60,11 @@ func find(key string) (string, error) {
 		return "", err
 	}
 	sc := bufio.NewScanner(f)
+	prefix := key + "="
 	for sc.Scan() {
-		t := sc.Text()
-		if strings.HasPrefix(key, t) {
-			if w := strings.Split(t, "="); len(w) == 2 {
-				return w[1], nil
-			} else {
-				return "", nil
-			}
+		t := strings.TrimSpace(sc.Text())
+		if strings.HasPrefix(t, prefix) {
+			return strings.TrimSpace(strings.TrimPrefix(t, prefix)), nil
 		}
 	}
 	if err := sc.Err(); err != nil {

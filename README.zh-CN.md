@@ -13,7 +13,9 @@
 
 ## 安装
 
-下载 Release 版本，请先校验文件哈希无误。打开 Panabit 网关的 Web 管理页，前往**系统概况**->**应用商店**，点按右上角**安装更新**上传并安装插件即可。首次安装时，DDNS-GO 的账密将会随机生成并由本项目管理，用户后期不需要对其进行修改。
+下载 Release 版本，请先校验文件哈希无误。安装包使用 `.tar.gz` 或改名为 `.apx` 均可。打开 Panabit 网关的 Web 管理页，前往**系统概况**->**应用商店**，点按右上角**安装更新**上传并安装插件即可。首次安装时，DDNS-GO 的账密将会随机生成并由本项目管理，用户后期不需要对其进行修改。
+
+0.0.3 起脚本改为 `/bin/sh`，安装后会写入 `${PGETC}/App/ddns-go/ddns-go`，并把 CGI 包装脚本标成可执行，便于在 TANG r7 应用商店里显示启用状态。
 
 ## 使用
 
@@ -37,6 +39,12 @@ floweye nat listproxy | grep WAN | awk '{print $5}' | grep -vE '0.0.0.0'
 
 ```
 floweye nat listproxy | grep pppoe | head -n1 | awk '{print $5}' | grep -vE '0.0.0.0'
+```
+
+取第一条已拿到地址的 WAN 线路，PPPoE 和 DHCP WAN 都适用：
+
+```
+floweye nat listproxy | awk '$5 ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/ && $5 != "0.0.0.0" {print $5; exit}'
 ```
 
 ## 自行构建

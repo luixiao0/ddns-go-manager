@@ -1,4 +1,43 @@
-#!/usr/bin/env bash
+#!/bin/sh
+. /etc/PG.conf
+APPNAME="ddns-go"
+CONFDIR="${PGETC:-/usr/panaetc}/App/${APPNAME}"
+SCRIPT_DIR=`dirname "$0"`
+CMD="$1"
 
-SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-"$SCRIPT_DIR"/appctl "$1"
+write_status() {
+	mkdir -p "$CONFDIR"
+	echo "status=$1" > "$CONFDIR/$APPNAME"
+}
+
+chmod 0755 "$SCRIPT_DIR/appctl" 2>/dev/null || true
+
+case "$CMD" in
+enable)
+	"$SCRIPT_DIR/appctl" enable || exit 1
+	write_status enable
+	;;
+disable)
+	"$SCRIPT_DIR/appctl" disable || exit 1
+	write_status disable
+	;;
+start)
+	"$SCRIPT_DIR/appctl" start || exit 1
+	if [ ! -f "$CONFDIR/$APPNAME" ]; then
+		write_status enable
+	fi
+	;;
+stop)
+	"$SCRIPT_DIR/appctl" stop
+	;;
+status)
+	if [ -f "$CONFDIR/$APPNAME" ]; then
+		grep "status=" "$CONFDIR/$APPNAME" | cut -d"=" -f2
+	else
+		"$SCRIPT_DIR/appctl" status
+	fi
+	;;
+*)
+	"$SCRIPT_DIR/appctl" "$CMD"
+	;;
+esac

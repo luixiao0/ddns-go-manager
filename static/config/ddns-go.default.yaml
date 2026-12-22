@@ -2,7 +2,7 @@ dnsconf:
   - ipv4:
       enable: true
       gettype: cmd
-      cmd: floweye nat listproxy | grep pppoe | head -n1 | awk '{print $5}' | grep -vE '0.0.0.0'
+      cmd: floweye nat listproxy | awk '$5 ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/ && $5 != "0.0.0.0" {print $5; exit}'
     ipv6:
       enable: false
       gettype: cmd

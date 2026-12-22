@@ -48,6 +48,12 @@ package-multiarch: $(CA_BUNDLE)
 	cp -r ./static/* $(DIST_DIR)
 	chmod +x $(DIST_DIR)/appctrl
 	chmod +x $(DIST_DIR)/afterinstall
+	chmod +x $(DIST_DIR)/afteruninstall
+	chmod +x $(DIST_DIR)/preinstall
+	chmod +x $(DIST_DIR)/appctl
+	chmod +x $(DIST_DIR)/bin/ddns-go
+	chmod +x $(DIST_DIR)/web/cgi/webmain
+	chmod +x $(DIST_DIR)/web/cgi/* $(DIST_DIR)/web/cgi/static/*
 	tar -czvf $(PACKAGE) -C $(DIST_DIR) --exclude='.gitkeep' --exclude='LICENSE' --exclude='README.md' .
 
 $(CA_BUNDLE):

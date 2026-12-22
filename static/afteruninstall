@@ -1,0 +1,6 @@
+#!/bin/sh
+SCRIPT_DIR=`dirname "$0"`
+if [ -x "$SCRIPT_DIR/appctrl" ]; then
+	"$SCRIPT_DIR/appctrl" stop >/dev/null 2>&1 || true
+fi
+exit 0
